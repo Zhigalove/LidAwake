@@ -1122,6 +1122,34 @@ final class ModeControllerTests: XCTestCase {
         XCTAssertFalse(controller.isPaused)
     }
 
+    func testKeepScreenOnOnPowerWithChargingOnlyShowsLidClosedScreenOnIcon() async throws {
+        preferences.chargingOnlyEnabled = true
+        let controller = makeController()
+        try await controller.select(.keepScreenOn)
+        XCTAssertEqual(controller.shownMode, .keepScreenOn)
+        XCTAssertTrue(controller.isAutoSleepBlocked)
+        XCTAssertEqual(controller.effectiveMode, .lidClosedScreenOn)
+
+        power.source = .battery
+        powerMonitor.change()
+        await settle { !controller.isAutoSleepBlocked }
+        XCTAssertEqual(controller.effectiveMode, .keepScreenOn)
+
+        power.source = .ac
+        powerMonitor.change()
+        await settle { controller.isAutoSleepBlocked }
+        XCTAssertEqual(controller.effectiveMode, .lidClosedScreenOn)
+    }
+
+    func testOffOnPowerWithChargingOnlyShowsLidClosedIcon() async throws {
+        preferences.chargingOnlyEnabled = true
+        let controller = makeController()
+        await controller.syncHelperSession()
+        XCTAssertEqual(controller.mode, .off)
+        XCTAssertTrue(controller.isAutoSleepBlocked)
+        XCTAssertEqual(controller.effectiveMode, .lidClosed)
+    }
+
     func testChargingOnlySettingChangeSendsRenewal() async throws {
         let controller = makeController()
         try await controller.select(.lidClosed)

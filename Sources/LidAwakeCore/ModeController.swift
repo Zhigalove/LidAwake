@@ -101,8 +101,11 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
         }
     }
 
-    /// The icon the menu bar shows: the manual mode first, otherwise the charging sleep block.
+    /// The icon the menu bar shows: the manual mode first, with the automatic charging sleep block
+    /// reflected in it. Off shows as lid-closed; Keep Screen On shows as lid-closed with the screen
+    /// on, because on power both the Mac and the screen stay awake.
     public var effectiveMode: Mode {
+        if shownMode == .keepScreenOn, isAutoSleepBlocked { return .lidClosedScreenOn }
         if shownMode != .off { return shownMode }
         if isAutoSleepBlocked { return .lidClosed }
         return .off
