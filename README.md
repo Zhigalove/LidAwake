@@ -6,11 +6,11 @@
 
 <p align="center">Приложение для строки меню macOS, которое не даёт Mac уснуть, даже когда крышка закрыта.</p>
 
-<p align="center">macOS 13+ · Apple Silicon · MIT · персональный форк 1.4.1</p>
+<p align="center">macOS 13+ · Apple Silicon · MIT · персональный форк 1.4.2</p>
 
 ## О форке
 
-Это персональный форк открытого кода LidAwake 1.2.1 (MIT). Версия форка — **1.4.1** (build 11), сборка для **Apple Silicon (arm64)**. Оригинальный проект: [Vladimir-Podgornyi/LidAwake](https://github.com/Vladimir-Podgornyi/LidAwake). Это не официальный релиз автора LidAwake.
+Это персональный форк открытого кода LidAwake 1.2.1 (MIT). Версия форка — **1.4.2** (build 12), сборка для **Apple Silicon (arm64)**. Оригинальный проект: [Vladimir-Podgornyi/LidAwake](https://github.com/Vladimir-Podgornyi/LidAwake). Это не официальный релиз автора LidAwake.
 
 Что изменено по сравнению с исходным кодом:
 
@@ -25,7 +25,7 @@
 
 ## Установка из релиза
 
-1. Скачайте `LidAwake-1.4.1-arm64.zip` со [страницы релиза](https://github.com/Zhigalove/LidAwake/releases/tag/v1.4.1) и распакуйте архив.
+1. Скачайте `LidAwake-1.4.2-arm64.zip` со [страницы релиза](https://github.com/Zhigalove/LidAwake/releases/tag/v1.4.2) и распакуйте архив.
 2. Запустите **Install LidAwake.command**. При первом запуске — правый клик → **Открыть**, так как сборка подписана ad-hoc, а не сертификатом Developer ID.
 3. Введите пароль администратора. Скрипт скопирует приложение в `/Applications`, установит локальный `LaunchDaemon` помощника и откроет LidAwake.
 
