@@ -1,35 +1,37 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="128" alt="LidAwake app icon: a closed laptop with amber rays on a dark blue background">
+  <img src="docs/images/icon.png" width="128" alt="Иконка LidAwake: закрытый ноутбук с лучами на тёмно-синем фоне">
 </p>
 
 <h1 align="center">LidAwake</h1>
 
-<p align="center">A macOS menu bar app that keeps your Mac awake, even with the lid closed.</p>
+<p align="center">Приложение для строки меню macOS, которое не даёт Mac уснуть, даже когда крышка закрыта.</p>
 
-<p align="center">macOS 13+ · Apple silicon · MIT</p>
+<p align="center">macOS 13+ · Apple Silicon · MIT · персональный форк 1.4.1</p>
 
-## Custom fork (1.4.1)
+## О форке
 
-This repository is a personal fork of the frozen open-source LidAwake code with these changes:
+Это персональный форк открытого кода LidAwake 1.2.1 (MIT). Версия форка — **1.4.1** (build 11), сборка для **Apple Silicon (arm64)**. Оригинальный проект: [Vladimir-Podgornyi/LidAwake](https://github.com/Vladimir-Podgornyi/LidAwake). Это не официальный релиз автора LidAwake.
 
-- **Four modes:** Off, Keep Screen On, Run with Lid Closed, and **Run with Lid Closed + Screen On** (the screen stays awake even with the lid shut).
-- **Left click** on the menu bar icon toggles Keep Screen On (Caffeine-style, independent of power). **Right click** opens the window.
-- **Don't sleep while charging:** while the charger is connected, sleep is blocked automatically regardless of the selected mode. Unplugging restores normal sleep.
-- **Reset mode when the lid opens:** when on, the lid-closed modes return to Off after the lid is opened; when off, they keep running.
-- **Lock screen when the lid closes** works in every mode that keeps the Mac awake (manual lid-closed modes and the automatic charging session).
-- **Local helper without a Developer ID:** the privileged helper runs from `/Library/LaunchDaemons/com.vladimirpodgornyi.LidAwake.helper.plist`; `scripts/install-local.sh` installs the app and the daemon with one `sudo` prompt.
-- **Sleep flag recovery:** the helper re-checks `SleepDisabled` every 30 seconds and on power/lid events, logs unexpected resets/restores, and notifies once if restoration fails.
-- Removed the Pro/update promo cards, What's new and How to use rows; added Russian translations for the new UI.
+Что изменено по сравнению с исходным кодом:
 
-### Install from a release
+- **Четыре режима:** «Выкл.», «Не гасить экран», «С закрытой крышкой» и **«С закрытой крышкой + экран»**.
+- **ЛКМ по иконке** в строке меню переключает режим «Не гасить экран» (аналог Caffeine, не зависит от питания). **ПКМ** (также Ctrl+клик или Option+клик) открывает окно настроек.
+- **«Не уводить в сон на зарядке»** — пока подключена зарядка, сон блокируется автоматически, независимо от выбранного режима. Если отключить зарядку, обычный сон возвращается. Ручные режимы с закрытой крышкой при этом продолжают работать и от батареи.
+- **«Сбрасывать режим после открытия крышки»** — включено по умолчанию: ручные режимы с закрытой крышкой выключаются после открытия крышки. Если настройку выключить, режим продолжит работать.
+- **«Блокировать при закрытии крышки»** — блокирует экран при закрытии крышки во всех случаях, когда LidAwake удерживает Mac от сна (ручные режимы с закрытой крышкой и автоматическая блокировка сна на зарядке).
+- **Локальный помощник без Developer ID:** привилегированный помощник запускается как локальный `LaunchDaemon` из `/Library/LaunchDaemons/com.vladimirpodgornyi.LidAwake.helper.plist`. Скрипт `scripts/install-local.sh` и установщик из релиза ставят приложение и демон за один ввод пароля администратора.
+- **Восстановление запрета сна:** помощник проверяет флаг `SleepDisabled` каждые 30 секунд и дополнительно при событиях крышки и питания, записывает в журнал неожиданный сброс и восстановление флага, а при неудаче один раз показывает уведомление.
+- Убраны рекламные блоки Pro, строки «Что нового» и «Как пользоваться LidAwake»; добавлены русские переводы новых строк интерфейса.
 
-1. Download `LidAwake-1.4.1-arm64.zip` from the releases of this fork and unzip it.
-2. Run **Install LidAwake.command** (right-click → Open the first time, since the build is ad-hoc signed) and enter your administrator password.
-3. The script copies the app to `/Applications`, installs the local helper daemon and opens LidAwake.
+## Установка из релиза
 
-Requirements: Apple Silicon Mac, macOS 13 or newer.
+1. Скачайте `LidAwake-1.4.1-arm64.zip` со [страницы релиза](https://github.com/Zhigalove/LidAwake/releases/tag/v1.4.1) и распакуйте архив.
+2. Запустите **Install LidAwake.command**. При первом запуске — правый клик → **Открыть**, так как сборка подписана ad-hoc, а не сертификатом Developer ID.
+3. Введите пароль администратора. Скрипт скопирует приложение в `/Applications`, установит локальный `LaunchDaemon` помощника и откроет LidAwake.
 
-### Build from source
+Требования: Mac на Apple Silicon, macOS 13 или новее.
+
+## Сборка из исходников
 
 ```bash
 ./scripts/build-app.sh
@@ -37,317 +39,176 @@ sudo ./scripts/install-local.sh
 open /Applications/LidAwake.app
 ```
 
-Requires the Xcode Command Line Tools (`xcode-select --install`).
+Нужны Xcode Command Line Tools (`xcode-select --install`). Скрипт `install-local.sh` копирует приложение в `/Applications` и устанавливает `LaunchDaemon` помощника.
 
-<p align="center">
-  <a href="https://www.producthunt.com/products/lidawake?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-lidawake" target="_blank" rel="noopener noreferrer"><img alt="LidAwake - Close your MacBook. Your Mac keeps working | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1318804&amp;theme=light&amp;t=1795339173448"></a>
-</p>
+Для сборки под Intel: `ARCH=x86_64 ./scripts/build-app.sh` (в релизе форка опубликована только arm64-сборка).
 
-## The code here and the app in Releases
+Без сертификата Developer ID `build-app.sh` подписывает приложение и помощника ad-hoc. В этом форке режимы с закрытой крышкой работают через локальный `LaunchDaemon`, установленный скриптом, а не через `SMAppService` оригинального проекта.
 
-The code in this repository is the free version of LidAwake, 1.2.1. It is frozen: it gets no new features and is no longer released. From 1.4.0, [Releases](https://github.com/Vladimir-Podgornyi/LidAwake/releases) hold LidAwake with the Pro modes, which turn on with a license key. Without a key that app works like the free version, with these differences:
+## Как пользоваться
 
-- Without a key, Sleep when idle also waits while a program writes a large file to disk, so a large download or video export keeps the Mac awake.
-- When you enter a key, the app sends it to Polar (`api.polar.sh`) once to activate it for this Mac, and once more if you release the Mac. Without a key nothing is sent there.
-- The app is built from closed code, not from the code here.
+LidAwake живёт в строке меню, не имеет значка в Dock и предлагает четыре карточки-режима. Включён всегда только один ручной режим; при выборе карточки её короткое описание показывается только у выбранного режима.
 
-If you want an app built only from the open code, build it yourself as described in [Build from source](#build-from-source).
-
-<p align="center">
-  <img src="docs/images/demo.gif" width="360" alt="Animation in dark mode with the Amber accent: Keep Screen On and then Run with Lid Closed are selected, the settings are expanded, protections and Sleep when idle are switched on and off, and the settings are collapsed">
-</p>
-
-## Why LidAwake
-
-- Keeps the Mac running with the lid closed; no external display is needed.
-- Stops by itself when the Mac gets hot, when the battery runs low, when the timer ends or when the work is done, and can run only while charging.
-- Can wake the Mac at a set time every day, keep it running while the work goes on and let it sleep when the work is done.
-- If the app quits unexpectedly or stops responding, normal sleep returns by itself within two minutes.
-- Open source (MIT), no account and no analytics. The only network activity is a daily check for updates and offers, and it can be turned off.
-- The interface is in English, German, Russian, Simplified Chinese, Japanese, French, Spanish, Brazilian Portuguese, Korean and Italian.
-
-LidAwake is an open-source alternative to apps like Amphetamine and to the `caffeinate` command for keeping a Mac awake, including with the lid closed and no external display.
-
-## What it does
-
-LidAwake keeps a Mac from sleeping in two situations: when you step away from the desk, and when the laptop is closed and travels with you. It lives in the menu bar, has no Dock icon, and offers one switch with three positions, so only one mode can be on at a time.
-
-The window shows the three modes as cards; only the selected one carries its short description. Below them are the LidAwake Pro card, Settings, What's new and How to use LidAwake. In Settings, the Sleep and wake and General sections can be collapsed. What's new opens by itself the first time a version with news starts.
-
-| | Off | Keep Screen On | Run with Lid Closed |
+| Режим | Экран | Закрытая крышка | Помощник |
 |---|---|---|---|
-| For | normal use | stepping away from the desk | the road |
-| Screen | as usual | stays on | may turn off and lock |
-| Closing the lid | the Mac sleeps | the Mac sleeps | the Mac keeps running |
-| Helper | not used | not used | required |
-| Protections | none | timer only | all five |
+| **Выкл.** | как обычно | Mac засыпает | не нужен |
+| **Не гасить экран** | не гаснет, пока открыта крышка | Mac засыпает, режим выключается | не нужен |
+| **С закрытой крышкой** | при закрытии гаснет и блокируется* | Mac продолжает работать | нужен |
+| **С закрытой крышкой + экран** | остаётся включённым | Mac продолжает работать, экран не выключается | нужен |
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/window-dark.png">
-    <img src="docs/images/window-light.png" width="357" alt="The LidAwake window with Run with Lid Closed selected and the settings collapsed">
-  </picture>
-  <img src="docs/images/keep-screen-on.png" width="354" alt="The LidAwake window with Keep Screen On selected and the Turn off after timer under the mode cards">
-</p>
+\* Блокировка экрана происходит, если включена настройка «Блокировать при закрытии крышки».
 
-## Protections
+Дополнительно:
 
-Each protection is turned on separately in Settings.
+- **ЛКМ** по иконке — быстрое переключение режима «Не гасить экран» (включить или вернуть «Выкл.»).
+- **ПКМ**, Ctrl+клик или Option+клик — открыть окно LidAwake.
+- Окно настроек, разделы «Сон и пробуждение» и «Общие» можно сворачивать.
+- Приложение запускается при входе в систему по умолчанию (после первого запуска из папки «Программы») и стартует в режиме «Выкл.», не включая режим само.
 
-| Protection | What it does | Default |
+## Настройки и защиты
+
+Каждая защита включается отдельно в настройках.
+
+| Настройка | Что делает | По умолчанию |
 |---|---|---|
-| Stop when the Mac gets hot | Ends the mode when macOS reports the thermal state as serious or critical | on |
-| Stop on low battery | Ends the mode when the Mac runs on battery and the charge is at or below the limit (10 to 50 %). Not used while Only while charging is on, because the mode is already paused on battery | on, 20 % |
-| Only while charging | Pauses the mode on battery power and resumes it when power is connected. The Turn off after timer keeps counting during the pause | off |
-| Turn off after | Ends the mode after the chosen time (30 min to 8 hours), counted from the moment it was switched on | off, 2 hours; set once to 4 hours when Sleep when idle and watched apps first meet, see [Watched apps](#watched-apps) |
-| Sleep when idle | Ends the mode when nothing has been working on the Mac for the chosen time (10 to 60 min) | off, 20 min; turns itself off when the mode ends |
+| **Стоп при перегреве** | Завершает режим, когда macOS сообщает о серьёзном или критическом тепловом состоянии | вкл. |
+| **Стоп при низком заряде** | Завершает ручной режим с закрытой крышкой, когда Mac работает от батареи и заряд опустился до порога или ниже (10–50%). Действует и при включённом «Не уводить в сон на зарядке» | вкл., 20% |
+| **Не уводить в сон на зарядке** | Пока подключена зарядка, запрещает сон автоматически, независимо от выбранного режима. Не прерывает ручные режимы с закрытой крышкой на батарее | выкл. |
+| **Сбрасывать режим после открытия крышки** | Переводит ручные режимы с закрытой крышкой в «Выкл.» после открытия крышки. Если выкл., режим продолжает работать и экран снова удерживается при открытой крышке | вкл. |
+| **Блокировать при закрытии крышки** | Блокирует экран, когда крышка закрывается, а LidAwake удерживает Mac от сна (ручные режимы с закрытой крышкой или авто-блокировка на зарядке) | вкл. |
+| **Выключить через** | Завершает режим через заданное время от момента включения: 30 мин, 1, 2, 4 или 8 часов | выкл., 2 часа |
+| **Сон после простоя** | Завершает режим с закрытой крышкой, если Mac ничего не делал заданное время (10–60 мин). Включается на один сеанс и выключается вместе с ним | выкл., 20 мин |
+| **Проснуться в** | Будит Mac по расписанию; если в этот момент выбран «Выкл.» и есть питание от сети, включает «Не гасить экран» | выкл. |
+| **Запускать при входе** | Запускает LidAwake при входе в систему | вкл. |
+| **Проверять обновления** | Ежедневная проверка обновлений на GitHub (см. раздел «Обновления») | вкл. |
 
-The timer applies to both modes; the other four protections apply only to Run with Lid Closed.
+«Стоп при перегреве» действует в ручных режимах с закрытой крышкой и на автоматическую блокировку сна на зарядке. «Стоп при низком заряде» действует в ручных режимах с закрытой крышкой при работе от батареи. Таймер работает во всех режимах. «Не уводить в сон на зарядке» действует при любом выбранном режиме, включая «Выкл.» и «Не гасить экран».
 
-In Run with Lid Closed, the protections and the timer run in the privileged helper, not in the app, so they keep working if the app crashes or stops responding. If the battery level, the power source or the thermal state cannot be read while the matching protection is on, the mode turns off.
+Если заряд, источник питания или тепловое состояние не удаётся прочитать при включённой соответствующей защите, режим выключается.
 
-When a protection ends or pauses the mode, LidAwake shows a notification and the reason in its window. While Run with Lid Closed waits for power, the window shows a LidAwake paused banner. If the app was not running when the mode ended, it shows the reason the next time it starts.
+Когда защита выключает режим, LidAwake показывает уведомление и причину в окне. Если приложение не работало в момент завершения режима, причина появится при следующем запуске. При паузе из-за батареи в окне показывается баннер о паузе.
 
-Lock screen when the lid closes (on by default) locks the screen as soon as the lid is closed in Run with Lid Closed. It uses a private macOS function; if a macOS version does not have it, the window says so.
+«Блокировать при закрытии крышки» использует приватную функцию macOS. Если в вашей версии macOS она недоступна, окно сообщит об этом.
 
-### Sleep when idle
+### Сон после простоя
 
-Turn it on when the Mac has a long job to finish with the lid closed: an AI coding agent such as Claude Code or Codex, a build, a video render. When the job is done, the mode ends. With the lid closed, the Mac then goes to sleep; with the lid open, the usual macOS sleep settings apply.
+Включите «Сон после простоя», если Mac должен выполнить долгую задачу с закрытой крышкой: сборку, рендер видео, работу AI-агента (Claude Code, Codex и т. п.). Когда задача закончена, режим выключается: с закрытой крышкой Mac засыпает, с открытой действуют обычные настройки сна macOS.
 
-Each minute the helper looks for four signs of work:
+Каждую минуту помощник ищет признаки работы:
 
-- the processor load, averaged over the minute, is above about 1.5 cores;
-- a program asks macOS not to sleep, as the `caffeinate` command does;
-- programs started by an app from [Watched apps](#watched-apps) used the processor;
-- the keyboard, mouse or trackpad was used.
+- средняя за минуту загрузка процессора выше примерно 1,5 ядра;
+- программа просит macOS не спать (как команда `caffeinate`);
+- процессы, запущенные приложением из списка «Наблюдаемые приложения», использовали процессор;
+- использовались клавиатура, мышь или трекпад.
 
-A minute with none of them is a quiet minute. When the chosen number of quiet minutes is reached, the mode ends. A sleep request, work in a watched app or input starts the count over. A short burst of load only holds the count where it is; load that lasts three minutes in a row starts it over.
+Минута без этих признаков считается тихой. Когда набирается заданное число тихих минут, режим завершается. Запрос сна, работа в наблюдаемом приложении или ввод пользователя сбрасывают счётчик. Короткий всплеск нагрузки приостанавливает счёт, а нагрузка три минуты подряд сбрасывает его.
 
-Not counted: network and disk activity by itself, so a download keeps the Mac awake only if the program downloading asks macOS not to sleep, as Safari does; sleep requests from the services of macOS itself; a program that has stopped and is waiting for your answer.
+Не считаются работой: сетевая активность и дисковые операции сами по себе (загрузка удержит Mac только тогда, когда программа просит macOS не спать, как Safari), запросы сна от системных служб macOS, остановленная программа, ожидающая ответа пользователя.
 
-While the mode is on, the row in Settings shows what is keeping the Mac awake or how many quiet minutes have been counted.
+Если программа не просит macOS не спать и почти не нагружает процессор, LidAwake не сможет определить, что она работает. Запускайте её через `caffeinate`:
 
-Sleep when idle applies to one session. When Run with Lid Closed turns off, for any reason, the setting turns itself off too, so the next session keeps the Mac awake until you turn it on again.
-
-If a tool does not ask macOS to stay awake and uses little processor time, LidAwake cannot tell that it is working. Start it through `caffeinate`, which holds a sleep request until the command exits:
-
-```sh
+```bash
 caffeinate -i make release
 ```
 
-### Watched apps
+### Наблюдаемые приложения
 
-A coding agent in an editor thinks on a server and barely uses the processor, so on its own it can look idle. Watched apps in Settings fixes that: choose the editor or terminal you run it in. When a program that app started, together with the programs it started in turn, uses more than 0.5 seconds of processor time in a minute, LidAwake counts that minute as work; a program that only waits does not. The app's own processes, its windows included, are not counted as its work; typing or clicking in it counts as keyboard and mouse use, as in any other app. The window lists the apps that are open now and the watched apps that are not, and marks the ones whose started programs are working.
+AI-агент в редакторе думает на сервере и почти не использует процессор, поэтому выглядит простаивающим. Раздел «Наблюдаемые приложения» в настройках исправляет это: выберите редактор или терминал, в котором запущен агент. Когда программа, запущенная этим приложением (и её дочерние процессы), использует больше 0,5 секунды процессорного времени за минуту, LidAwake считает эту минуту рабочей. Само приложение и его окна работой не считаются; ввод с клавиатуры и мыши учитывается как обычно. В окне показаны открытые приложения и выбранные приложения, которые сейчас не запущены; у работающих наблюдаемых приложений видно, когда их процессы активны.
 
-<p align="center">
-  <img src="docs/images/watched-apps.png" width="472" alt="The Watched apps window: Code is watched and its started programs are working; Dia, Finder and Spark are open and not watched">
-</p>
+При первом совместном включении «Сон после простоя» и списка наблюдаемых приложений (в любом порядке) настройка «Выключить через» ставится на 4 часа, если она была выключена, чтобы зависшее приложение не держало Mac без сна бесконечно. Это происходит один раз, пока список не очищен; исключение — список, перенесённый из версии старше 1.2.0.
 
-The first time Sleep when idle is on and the list has an app, in either order, Turn off after is set to 4 hours if it is off, so a stuck app can't keep the Mac awake forever; if a mode is running, this happens when it ends. This happens once, until the list is emptied, and not when Sleep when idle is on only for a session started by Wake at or for a list kept from a version before 1.2.0. You can change it in Settings.
+### Защита от перегрева
 
-<p align="center">
-  <img src="docs/images/settings-blue.png" width="349" alt="The LidAwake window in Run with Lid Closed with the Safety settings expanded and the Blue accent">
-  <img src="docs/images/settings-amber.png" width="359" alt="The LidAwake window in dark mode in Run with Lid Closed with Safety and Sleep and Wake expanded and the Amber accent">
-</p>
+Закрытый ноутбук в сумке плохо охлаждается. Защиты снижают риск, но не устраняют его. Тепловая защита реагирует только на то, что macOS сообщает как перегрев: по наблюдениям автора оригинальной версии, на MacBook Air (M1) под полной нагрузкой система долго сообщала номинальное тепловое состояние, поэтому на практике защита может не сработать. Не оставляйте работающий Mac в закрытой сумке без присмотра.
 
-A closed laptop in a bag cools poorly. The protections reduce the risk; they do not remove it. The thermal protection reacts only to what macOS itself reports as overheating: in tests on a MacBook Air (M1) under full CPU load, the system reported a nominal thermal state throughout, so this protection has never been seen to trip.
+## Журнал активности
 
-### Watching a movie on an external display
+Пункт «Журнал активности» в настройках открывает окно с историей событий: включение и выключение режимов с причиной, пауза и возобновление на питании, сон и пробуждение Mac, плановые пробуждения и пропущенные пробуждения, а также восстановление флага сна после неожиданного сброса. При включённом «Сон после простоя» в журнале также видно, что удерживало Mac: программа, наблюдаемое приложение, нагрузка процессора или ввод с клавиатуры и мыши, и когда начали считаться тихие минуты.
 
-To keep a movie playing on a TV or monitor with the lid closed, connect power, choose Run with Lid Closed, and turn off Lock screen when the lid closes and Sleep when idle first: a locked screen would cover the movie, and a video player does not count as work for Sleep when idle. If macOS switches the external display to another desktop when the lid closes, turn off Automatically rearrange Spaces based on most recent use in System Settings > Desktop & Dock. LidAwake Pro has a Movie on a TV mode that does this setup by itself.
+Журнал хранит последние 200 событий в файле `~/Library/Application Support/com.vladimirpodgornyi.LidAwake/activity-log.json`, доступном только вашей учётной записи. Он никуда не отправляется. Кнопка «Очистить» в окне журнала очищает его. Посмотреть журнал из терминала можно командой:
 
-## Wake at
+```bash
+/Applications/LidAwake.app/Contents/MacOS/LidAwake --print-log
+```
 
-Closed the Mac for the night, but need it in the morning for a scheduled job? Turn on Wake at in Settings and choose the time. Every day at that time the Mac wakes up, and if it is on power, LidAwake turns on Run with Lid Closed with Sleep when idle for that session: the Mac keeps running while the work goes on and goes back to sleep when it is done.
+## Автоматический выход из системы
 
-- On battery, the mode is not turned on and the Mac goes back to sleep. With the lid closed, macOS wakes a Mac on battery only briefly and does not tell apps about it, so the activity log shows the missed wake the next time the Mac wakes up.
-- The mode is turned on only after a wake at the chosen time, and only when Off is selected. If the Mac is already awake at that time, nothing changes.
-- LidAwake must be running. If it is not, the Mac wakes up and goes back to sleep.
-- The helper schedules the next two wakes with macOS; `pmset -g sched` lists them under `com.vladimirpodgornyi.LidAwake.helper`. Turning Wake at off, or unregistering the helper, removes them.
+macOS умеет выходить из учётной записи после простоя. Настройка находится в «Системные настройки» → «Конфиденциальность и безопасность» → «Дополнительно…» → «Выйти из системы автоматически после простоя». Выход завершает все приложения, включая LidAwake, поэтому режим заканчивается вместе с сеансом. LidAwake только читает эту настройку и не обходит её.
 
-## Activity log
+Если настройка включена и выбран режим «Не гасить экран» или режим с закрытой крышкой, окно предупредит о времени до выхода и покажет кнопку перехода в нужный раздел настроек. Предупреждение не показывается, если «Выключить через» включён и таймер сработает раньше выхода из системы.
 
-Activity log in Settings opens a window with what happened and when: a mode was turned on or off and why, the session was paused on battery and resumed, the Mac went to sleep and woke up, the Mac woke up on schedule or missed a scheduled wake. With Sleep when idle on, it also shows what kept the Mac awake (a program, a watched app whose started programs are working, processor load with the busiest process, or the keyboard and mouse) and when the quiet minutes started to count.
+Проверить значение из терминала:
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/activity-log-dark.png">
-    <img src="docs/images/activity-log-light.png" width="466" alt="The Activity log window with modes turned on and off">
-  </picture>
-</p>
-
-The log keeps the last 200 events in a file on this Mac, `~/Library/Application Support/com.vladimirpodgornyi.LidAwake/activity-log.json`, readable only by your user account. It is never sent anywhere. Clear in the log window empties it.
-
-## Automatic logout
-
-macOS can log you out after a period of inactivity. The setting is in System Settings > Privacy & Security > Advanced… > Log out automatically after inactivity; the Advanced… button is at the bottom of Privacy & Security. Logging out quits all apps, LidAwake included, so the mode ends with the session. LidAwake only reads this setting; it does not change it or work around it.
-
-When the setting is on and Keep Screen On or Run with Lid Closed is selected, the window shows macOS will log you out with the delay, the path to the switch and a button that opens the Advanced… window of Privacy & Security directly (on macOS 26; on other versions it may open Privacy & Security itself). The warning is not shown when Turn off after is on and set no longer than the logout delay, because the timer ends the mode first. The warning can be dismissed with its close button; it comes back only if the logout delay is set shorter than it was when dismissed. The setting is read again each time the window opens and whenever the mode changes.
-
-To see what LidAwake reads:
-
-```sh
+```bash
 /Applications/LidAwake.app/Contents/MacOS/LidAwake --auto-logout-status
 ```
 
-It prints `auto-logout=` followed by the delay in seconds, or `auto-logout=off`.
+Команда выводит `auto-logout=<секунды>` или `auto-logout=off`.
 
-## LidAwake Pro
+## Как это работает
 
-The code here stays free and open source. From 1.4.0 the app in Releases has the Pro features, which turn on with a license key:
+Для режимов с закрытой крышкой используется системный флаг `SleepDisabled` (`pmset -a disablesleep 1`). Его ставит и снимает привилегированный помощник — демон `LaunchDaemon`, запущенный от root.
 
-- **Movie on a TV.** Close the lid and the movie keeps playing on a TV or monitor, by cable or AirPlay; LidAwake brings the player back to the external display by itself.
-- **Waits for downloads.** With Sleep when idle on, the Mac stays awake while a large file downloads and sleeps when the download is done.
-- **Waits for video exports.** With Sleep when idle on, the Mac stays awake while a video renders and sleeps when the export is done.
-- **In a Bag.** One switch for a closed Mac in a bag: it stops at the first sign of heat, at 40% battery and after the time you set (1 to 4 hours), and these protections can't be weakened.
-- **Stay Online.** The screen stays on, and Teams, Slack and Discord keep showing you as online for 1 to 4 hours.
-- **Bag Guard.** In Off, puts the Mac back to sleep when something keeps it awake with the lid closed on battery.
+- **Аренда сессии.** Помощник держит флаг, пока приложение продлевает сессию: продление раз в 30 секунд, аренда действует две минуты бодрствования. Если продления прекратились, помощник снимает флаг и возвращает обычный сон. При выходе из LidAwake режим выключается первым.
+- **Очистка остатков.** Помощник запускается системой при загрузке и после сбоя. При старте он снимает флаг, поставленный ранее, а при неудаче повторяет попытку каждые 30 секунд. Если работы нет, он завершается через две минуты. Приложение при запуске завершает сессию, оставшуюся от прошлого запуска.
+- **Проверка флага.** Во время активной сессии помощник проверяет `SleepDisabled` каждые 30 секунд и по событиям крышки и питания. Если флаг неожиданно снят, помощник пытается вернуть его и записывает это в журнал. Если восстановить не удалось, приложение один раз показывает уведомление.
+- **Чужой флаг.** Если `SleepDisabled` был установлен другой программой, LidAwake не снимает его. Помощник хранит отметку о своих флагах в `/Library/Application Support/com.vladimirpodgornyi.LidAwake`. Если чужой флаг снимается во время сессии LidAwake, помощник ставит флаг заново и считает его своим.
+- **Подпись.** В этом форке приложение и помощник подписаны ad-hoc; проверка сертификата Developer ID, которая была в оригинале, отключена. Помощник устанавливается локальным `LaunchDaemon` из `/Library/LaunchDaemons/com.vladimirpodgornyi.LidAwake.helper.plist`.
 
-The key is sold at [erstgebaut.de/lidawake](https://erstgebaut.de/lidawake/).
+Режим «Не гасить экран» помощника не использует: приложение удерживает power assertion, запрещающий засыпание дисплея по простою, как `caffeinate -d`.
 
-## Install
+## Обновления
 
-1. Download the DMG from the [latest release](https://github.com/Vladimir-Podgornyi/LidAwake/releases/latest).
-2. Drag LidAwake to Applications.
-3. Open LidAwake from Applications. Its icon appears in the menu bar.
+Настройка «Проверять обновления» оставлена от оригинального кода и проверяет релизы в репозитории автора LidAwake (`Vladimir-Podgornyi/LidAwake`); она не знает о релизах этого форка. Обновления форка скачивайте со [страницы релизов Zhigalove/LidAwake](https://github.com/Zhigalove/LidAwake/releases). Если проверка мешает, её можно выключить в настройках.
 
-Or install it with [Homebrew](https://brew.sh):
+При проверке приложение читает небольшой файл `update.json` из репозитория автора, а при неудаче обращается к GitHub за номером последнего релиза. Запросы не содержат данных о вас или вашем Mac; в User-Agent указана только версия приложения. Рекламные предложения Pro в этом форке отключены. Ничего не скачивается автоматически; при наличии новой версии в окне появляется кнопка, открывающая страницу релизов. Неудачная проверка проходит молча.
 
-```sh
-brew install --cask vladimir-podgornyi/tap/lidawake
-```
+Других сетевых запросов LidAwake не делает, аналитики нет. Помощник сеть не использует.
 
-Then open LidAwake from Applications.
+## Если Mac не засыпает
 
-Launch at login is on by default and is set up on the first launch from Applications. After login the app starts in Off and does not turn a mode on by itself.
+Проверьте флаг:
 
-The first time you choose Run with Lid Closed, LidAwake registers its helper and asks you to allow it once in System Settings > General > Login Items & Extensions. No password is asked. The window has a button that opens that section. If you allow LidAwake within five minutes, the mode turns on by itself; otherwise choose Run with Lid Closed again. The helper is installed only when the app is in the Applications folder.
-
-Requirements:
-
-- macOS 13 or later.
-- A Mac with Apple silicon. For Intel Macs there is a test build in a pre-release on the [Releases](https://github.com/Vladimir-Podgornyi/LidAwake/releases) page; an official Intel build will come later.
-
-LidAwake is developed and tested on a MacBook Air (M1) with macOS 26. Version 1.1.0 was also checked on macOS 13.6 in a virtual machine: the app starts and Run with Lid Closed turns on with the helper. Closing the lid cannot be tested in a virtual machine, and macOS 14 and 15 have not been tested. The Glass appearance is available only on macOS 26 and later.
-
-## Updates
-
-Once a day the Apple silicon build reads one small file from this repository, [`update.json`](update.json), at `https://raw.githubusercontent.com/Vladimir-Podgornyi/LidAwake/main/update.json`. It holds the number of the latest version and, sometimes, an offer for LidAwake Pro:
-
-```json
-{"version": "1.2.0",
- "offer": {"percent": 20, "price": "9.99", "sale": "7.99",
-           "until": "2026-12-03", "url": "https://buy.polar.sh/..."}}
-```
-
-`offer` is optional. From the file the app reads only the version number and, when present, the discount in percent, the old and new price in euros, the last day of the offer and the payment link. The link is accepted only on `buy.polar.sh` or `erstgebaut.de`; an offer that fails any check is ignored. All words in the window come from the app itself, never from the file. While an offer runs, until the end of its last day in your time zone, the LidAwake Pro card under the mode cards and the What's new window show the discount; it is kept until then, so it stays visible offline, and is removed when a later file has no offer. The reply may be at most 4 KB and redirects are not followed.
-
-If the file cannot be read, the app asks `github.com` for the number of the latest release, and if that gives no answer the app can use, `api.github.com`; these replies carry no offer. The Intel build skips the file and the offers: it asks `github.com`, sends a second request to see whether that release has an Intel disk image, and falls back to `api.github.com`. The requests carry no data about you or your Mac; their User-Agent contains only the app version. Nothing is downloaded. If a newer version exists, the window shows Update available with a Download button that opens the releases page. A failed check is silent.
-
-The check is turned off with the Check for updates toggle in Settings; when it is off, no requests are made and no offer is shown. Updates are installed by hand: download the new DMG, choose Quit LidAwake, and drag LidAwake over the old copy in Applications. Finder does not replace the app while it is running.
-
-If LidAwake was installed with Homebrew, update it with:
-
-```sh
-brew upgrade --cask lidawake
-```
-
-Homebrew quits LidAwake and unregisters its helper before replacing the app. LidAwake registers the helper again the next time you choose Run with Lid Closed.
-
-Under the mode cards the window shows a LidAwake Pro card. Clicking it opens erstgebaut.de/lidawake in the browser, or the payment link of a running offer; the app makes no request for it.
-
-LidAwake makes no other network requests and contains no analytics. The helper does not use the network.
-
-## How it works
-
-Run with Lid Closed sets the system flag `SleepDisabled` (`pmset -a disablesleep 1`). A privileged helper, a launchd daemon that runs as root, sets and clears it.
-
-- **Lease.** The helper keeps the flag only while the app keeps renewing the session: the app renews every 30 seconds, and the lease lasts two minutes of awake time. If the renewals stop, the helper clears the flag and normal sleep returns. Quitting LidAwake turns the mode off first.
-- **Leftovers.** The system starts the helper at boot and after a crash. On start it clears a flag that it set earlier and, if that fails, retries every 30 seconds. With nothing to do it exits after two minutes. When the app starts, it also ends a session left over from its previous run.
-- **Signature check.** The helper accepts connections only from LidAwake signed with the developer's Developer ID, and the app talks only to a helper signed the same way. Another program cannot change the flag through the helper.
-- **Someone else's flag.** If `SleepDisabled` was set by another program, LidAwake does not clear it. The helper records the flags it sets in `/Library/Application Support/com.vladimirpodgornyi.LidAwake`. If the other program clears its flag during a LidAwake session, the helper sets the flag again and treats it as its own.
-
-Keep Screen On does not use the helper. It holds a power assertion that prevents idle display sleep, as `caffeinate -d` does.
-
-## If the Mac does not sleep
-
-Check the flag:
-
-```sh
+```bash
 pmset -g | grep SleepDisabled
 ```
 
-`SleepDisabled 1` means sleep is disabled. `SleepDisabled 0` or no such line means it is not.
+`SleepDisabled 1` означает, что сон запрещён. `SleepDisabled 0` или отсутствие строки — сон не запрещён.
 
-To clear the flag by hand, first set LidAwake to Off or quit it, otherwise the helper sets the flag again on the next renewal. Then run:
+Чтобы снять флаг вручную, сначала переведите LidAwake в «Выкл.» или завершите приложение, иначе помощник вернёт флаг при следующей проверке. Затем выполните:
 
-```sh
+```bash
 sudo pmset -a disablesleep 0
 ```
 
-This also clears a flag that another program has set.
+Эта команда также снимает флаг, установленный другой программой.
 
-If Sleep when idle ended while a program was asking the Mac to stay awake, the helper may have failed to read the sleep requests. It writes these failures to the system log, with the code macOS returned:
+## Удаление
 
-```sh
-/usr/bin/log show --last 1d --predicate 'subsystem == "com.vladimirpodgornyi.LidAwake.helper"'
-```
+1. В окне LidAwake выберите «Выкл.», откройте настройки и выключите «Запускать при входе».
+2. Выберите «Завершить LidAwake».
+3. Остановите и удалите локальный `LaunchDaemon` помощника:
 
-## Uninstall
-
-If LidAwake was installed with Homebrew, first turn off Launch at login in Settings, then run:
-
-```sh
-brew uninstall --cask lidawake
-```
-
-This quits LidAwake, which turns the mode off, runs `LidAwake --uninstall-helper` to unregister the helper and remove the wakes it scheduled, and removes LidAwake from Applications. With `--zap` it also moves the settings file `~/Library/Preferences/com.vladimirpodgornyi.LidAwake.plist` to the Trash. The activity log in `~/Library/Application Support/com.vladimirpodgornyi.LidAwake` and the helper's folder in `/Library/Application Support` are left in place; remove them with the commands in step 5 below.
-
-Without Homebrew:
-
-The helper's launchd job is registered from inside the app bundle, so remove it before deleting the app.
-
-1. In the LidAwake window, choose Off, open Settings and turn off Launch at login.
-2. Choose Quit LidAwake.
-3. Unregister the helper:
-
-   ```sh
-   /Applications/LidAwake.app/Contents/MacOS/LidAwake --uninstall-helper
+   ```bash
+   sudo launchctl bootout system/com.vladimirpodgornyi.LidAwake.helper
+   sudo rm /Library/LaunchDaemons/com.vladimirpodgornyi.LidAwake.helper.plist
    ```
 
-   The command prints the helper state and exits. It also removes the wakes scheduled for Wake at.
-4. Move LidAwake from Applications to the Trash.
-5. Optionally, remove the settings, the activity log and the helper's folder:
+   Если `pmset -g | grep SleepDisabled` всё ещё показывает `SleepDisabled 1`, выполните `sudo pmset -a disablesleep 0`.
 
-   ```sh
+4. Переместите LidAwake из «Программ» в Корзину.
+5. При необходимости удалите настройки, журнал и данные помощника:
+
+   ```bash
    defaults delete com.vladimirpodgornyi.LidAwake
    rm -r "$HOME/Library/Application Support/com.vladimirpodgornyi.LidAwake"
    sudo rm -r "/Library/Application Support/com.vladimirpodgornyi.LidAwake"
    ```
 
-## Build from source
+## Язык интерфейса
 
-You need macOS and Xcode; the scripts call `swift build`, `xcrun actool` and `codesign`. The project is a Swift package without an Xcode project file.
+Интерфейс следует языку системы. Оригинальные строки переведены на английский, немецкий, русский, упрощённый китайский, японский, французский, испанский, бразильский португальский, корейский и итальянский; строки, добавленные в форке, переведены на русский и английский. Чтобы выбрать другой язык только для LidAwake, откройте «Системные настройки» → «Основные» → «Язык и регион» → «Приложения» и выберите LidAwake.
 
-```sh
-scripts/build-app.sh                # builds build/LidAwake.app
-ARCH=x86_64 scripts/build-app.sh    # builds an Intel app in build/x86_64/LidAwake.app
-scripts/install-app.sh              # quits a running LidAwake and copies the app to /Applications
-scripts/check-localizations.sh      # checks that every interface string exists in all ten languages
-```
+## Лицензия
 
-`build-app.sh` signs with a Developer ID Application certificate of team `ZW984867UC` from the keychain, or with the identity in `SIGN_IDENTITY`. Without such a certificate it signs ad hoc and prints a warning that the privileged helper will not work in this build. The app and the helper accept each other only with a Developer ID signature of that team. Run with Lid Closed has not been tested in a build signed any other way.
-
-`build-app.sh` builds for Apple silicon (`ARCH=arm64`, the default) or for Intel (`ARCH=x86_64`), never both in one app, and stops if a binary has another architecture.
-
-`scripts/release.sh` builds, notarizes and packs the DMG for a release; with `ARCH=x86_64` it makes `LidAwake-<version>-intel.dmg`. It needs the Developer ID certificate of that team and a `notarytool` keychain profile.
-
-## Languages
-
-The interface is in English, German, Russian, Simplified Chinese, Japanese, French, Spanish, Brazilian Portuguese, Korean and Italian. The language follows the system settings. To use another of these languages for this app only, choose LidAwake in System Settings > General > Language & Region > Applications and select the language.
-
-Korean translation reviewed by Moon.
-
-## License
-
-[MIT](LICENSE)
+[MIT](LICENSE). Оригинальный проект — [Vladimir-Podgornyi/LidAwake](https://github.com/Vladimir-Podgornyi/LidAwake).
