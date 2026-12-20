@@ -17,6 +17,7 @@ enum ModeIcon {
         case .off: return Glyph(filled: CGMutablePath(), stroked: combined(screen, stand))
         case .keepScreenOn: return Glyph(filled: screen, stroked: combined(screen, stand))
         case .lidClosed: return Glyph(filled: closedLid, stroked: combined(closedLid, rays))
+        case .lidClosedScreenOn: return Glyph(filled: combined(screen, rayCutouts), stroked: combined(screen, stand))
         }
     }
 
@@ -34,7 +35,7 @@ enum ModeIcon {
             context.scaleBy(x: rect.width / gridSize, y: rect.height / gridSize)
             context.setFillColor(.black)
             context.addPath(glyph.filled)
-            context.fillPath()
+            context.fillPath(using: .evenOdd)
             context.setStrokeColor(.black)
             context.setLineWidth(strokeStyle.lineWidth)
             context.setLineCap(.round)
@@ -70,6 +71,12 @@ enum ModeIcon {
         (CGPoint(x: 17.2, y: 7.2), CGPoint(x: 15.6, y: 9.6)),
     ])
 
+    // Center the same three rays inside the display as transparent holes.
+    private static let rayCutouts = rays.copy(
+        strokingWithWidth: strokeStyle.lineWidth, lineCap: .round, lineJoin: .round,
+        miterLimit: 10, transform: CGAffineTransform(translationX: 0, y: 2.7)
+    )
+
     private static func lines(_ segments: [(CGPoint, CGPoint)]) -> CGPath {
         let path = CGMutablePath()
         for (start, end) in segments {
@@ -94,7 +101,7 @@ struct ModeIconView: View {
         Canvas { context, size in
             let glyph = ModeIcon.glyph(for: mode)
             context.scaleBy(x: size.width / ModeIcon.gridSize, y: size.height / ModeIcon.gridSize)
-            context.fill(Path(glyph.filled), with: .foreground)
+            context.fill(Path(glyph.filled), with: .foreground, style: FillStyle(eoFill: true))
             context.stroke(Path(glyph.stroked), with: .foreground, style: ModeIcon.strokeStyle)
         }
         .accessibilityHidden(true)

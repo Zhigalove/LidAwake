@@ -11,6 +11,7 @@ public final class SafetyPreferences: ObservableObject {
         public static let batteryLimitPercent = "batteryLimitPercent"
         public static let thermalProtectionEnabled = "thermalProtectionEnabled"
         public static let chargingOnlyEnabled = "chargingOnlyEnabled"
+        public static let resetLidClosedOnLidOpen = "resetLidClosedOnLidOpen"
         public static let lockOnLidCloseEnabled = "lockOnLidCloseEnabled"
         public static let idleSleepEnabled = "idleSleepEnabled"
         public static let idleSleepMinutes = "idleSleepMinutes"
@@ -52,6 +53,10 @@ public final class SafetyPreferences: ObservableObject {
     }
     @Published public var chargingOnlyEnabled: Bool {
         didSet { save(chargingOnlyEnabled, Key.chargingOnlyEnabled) }
+    }
+    /// In the lid-closed modes, return to Off when the lid is opened again.
+    @Published public var resetLidClosedOnLidOpen: Bool {
+        didSet { save(resetLidClosedOnLidOpen, Key.resetLidClosedOnLidOpen) }
     }
     @Published public var idleSleepEnabled: Bool {
         didSet {
@@ -130,6 +135,7 @@ public final class SafetyPreferences: ObservableObject {
             Key.batteryLimitPercent: 20,
             Key.thermalProtectionEnabled: true,
             Key.chargingOnlyEnabled: false,
+            Key.resetLidClosedOnLidOpen: true,
             Key.lockOnLidCloseEnabled: true,
             Key.idleSleepEnabled: false,
             Key.idleSleepMinutes: 20,
@@ -147,6 +153,7 @@ public final class SafetyPreferences: ObservableObject {
         )
         thermalProtectionEnabled = defaults.bool(forKey: Key.thermalProtectionEnabled)
         chargingOnlyEnabled = defaults.bool(forKey: Key.chargingOnlyEnabled)
+        resetLidClosedOnLidOpen = defaults.bool(forKey: Key.resetLidClosedOnLidOpen)
         lockOnLidCloseEnabled = defaults.bool(forKey: Key.lockOnLidCloseEnabled)
         idleSleepEnabled = defaults.bool(forKey: Key.idleSleepEnabled)
         idleSleepMinutes = Self.clamp(defaults.integer(forKey: Key.idleSleepMinutes), to: SafetySettings.idleSleepRange)

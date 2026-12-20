@@ -2,6 +2,7 @@ public enum Mode: CaseIterable {
     case off
     case keepScreenOn
     case lidClosed
+    case lidClosedScreenOn
 
     /// The mode's name as its card shows it, for texts that name the chosen mode.
     public var name: String {
@@ -9,6 +10,7 @@ public enum Mode: CaseIterable {
         case .off: return String(localized: "Off")
         case .keepScreenOn: return String(localized: "Keep Screen On")
         case .lidClosed: return String(localized: "Run with Lid Closed")
+        case .lidClosedScreenOn: return String(localized: "Run with Lid Closed + Screen On")
         }
     }
 }

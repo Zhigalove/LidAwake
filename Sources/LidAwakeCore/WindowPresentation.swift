@@ -10,7 +10,7 @@ public enum SafetyLayout: Equatable {
 
     public init(mode: Mode) {
         switch mode {
-        case .off, .lidClosed: self = .all
+        case .off, .lidClosed, .lidClosedScreenOn: self = .all
         case .keepScreenOn: self = .timerOnly
         }
     }
@@ -42,14 +42,20 @@ public enum CardFocusRing {
 
 public enum StatusLine {
     /// The text next to the app name; nil when there is nothing to show.
-    public static func text(mode: Mode, isPaused: Bool, timerRemaining: TimeInterval?, battery: BatteryLevel) -> String? {
+    public static func text(
+        mode: Mode,
+        isPaused: Bool,
+        timerRemaining: TimeInterval?,
+        battery: BatteryLevel,
+        isSleepBlocked: Bool = false
+    ) -> String? {
         let timer = timerRemaining.map { String(localized: "\(DurationFormat.remaining(Int($0.rounded(.up)))) left") }
         switch mode {
         case .off:
-            return nil
+            return isSleepBlocked ? String(localized: "Sleep blocked · on power") : nil
         case .keepScreenOn:
             return timer ?? String(localized: "Screen stays on")
-        case .lidClosed:
+        case .lidClosed, .lidClosedScreenOn:
             if isPaused {
                 return String(localized: "Paused · on battery")
             }

@@ -72,7 +72,7 @@ struct ContentView: View {
                 scrollingContent
             }
         }
-        .frame(width: 320, alignment: .leading)
+        .frame(width: 360, alignment: .leading)
         .clipped()
         .background(WindowGeometryReader(limit: $screenLimit, isScrolling: scrollHeight != nil))
         .background(WindowKeyReader(isKey: $isWindowKey))
@@ -136,7 +136,7 @@ struct ContentView: View {
     /// The menu bar window closes when it stops being key, so key means open.
     private var idlePoll: IdlePoll {
         IdlePoll(
-            isActive: isWindowKey && controller.mode == .lidClosed && preferences.idleSleepEnabled && !controller.isPaused,
+            isActive: isWindowKey && (controller.mode == .lidClosed || controller.mode == .lidClosedScreenOn) && preferences.idleSleepEnabled && !controller.isPaused,
             minutes: preferences.idleSleepMinutes
         )
     }
@@ -227,7 +227,8 @@ struct ContentView: View {
             mode: controller.shownMode,
             isPaused: controller.isPaused,
             timerRemaining: controller.timerRemaining(),
-            battery: controller.shownMode == .lidClosed ? power.read().battery : .none
+            battery: (controller.shownMode == .lidClosed || controller.shownMode == .lidClosedScreenOn) ? power.read().battery : .none,
+            isSleepBlocked: controller.isAutoSleepBlocked
         )
     }
 
@@ -370,29 +371,32 @@ struct ContentView: View {
     // Off and Run with Lid Closed.
     private var safetySection: some View {
         let hasBattery = !SettingNotice.hasNoBattery(powerStatus.reading.battery)
-        let batteryLimitUsable = preferences.batteryLimitApplies && hasBattery
         return VStack(alignment: .leading, spacing: 4) {
             SectionHeader(title: "Safety")
             SettingRow(title: "Stop when the Mac gets hot", detail: "Ends the session under thermal pressure") {
                 thermalToggle
             }
-            SettingRow(
-                title: "Stop on low battery",
-                detail: preferences.batteryLimitApplies
-                    ? "When the charge drops below the limit"
-                    : "Not used with Only while charging"
-            ) {
+            SettingRow(title: "Stop on low battery", detail: "When the charge drops below the limit") {
                 batteryValue
                 batteryToggle
             }
-            .opacity(batteryLimitUsable ? 1 : 0.45)
-            .disabled(!batteryLimitUsable)
+            .opacity(hasBattery ? 1 : 0.45)
+            .disabled(!hasBattery)
             NoticedRow(notice: hasBattery ? nil : SettingNotice.noBattery) {
-                SettingRow(title: "Only while charging", detail: "Pauses on battery, resumes on power") {
+                SettingRow(
+                    title: "Don't sleep while charging",
+                    detail: "Blocks sleep while the charger is connected, whatever mode is selected"
+                ) {
                     chargingToggle
                 }
                 .opacity(hasBattery ? 1 : 0.45)
                 .disabled(!hasBattery)
+            }
+            SettingRow(
+                title: "Reset mode when the lid opens",
+                detail: "Returns to Off after you open the lid"
+            ) {
+                resetLidClosedOnLidOpenToggle
             }
             timerRow
         }
@@ -416,8 +420,11 @@ struct ContentView: View {
                 batteryValue
                 batteryToggle
             }
-            SettingRow(title: "Only while charging", minHeight: 40) {
+            SettingRow(title: "Don't sleep while charging", minHeight: 40) {
                 chargingToggle
+            }
+            SettingRow(title: "Reset mode when the lid opens", minHeight: 40) {
+                resetLidClosedOnLidOpenToggle
             }
             lockRow(minHeight: 40)
         }
@@ -564,7 +571,14 @@ struct ContentView: View {
     }
 
     private var chargingToggle: some View {
-        SwitchToggle(title: "Only while charging", isOn: $preferences.chargingOnlyEnabled)
+        SwitchToggle(title: "Don't sleep while charging", isOn: $preferences.chargingOnlyEnabled)
+    }
+
+    private var resetLidClosedOnLidOpenToggle: some View {
+        SwitchToggle(
+            title: "Reset mode when the lid opens",
+            isOn: $preferences.resetLidClosedOnLidOpen
+        )
     }
 
     private func lockRow(minHeight: CGFloat) -> some View {
@@ -672,14 +686,16 @@ private extension Mode {
         case .off: return "Off"
         case .keepScreenOn: return "Keep Screen On"
         case .lidClosed: return "Run with Lid Closed"
+        case .lidClosedScreenOn: return "Run with Lid Closed + Screen On"
         }
     }
 
     var summary: LocalizedStringKey {
         switch self {
-        case .off: return "The Mac sleeps as usual."
-        case .keepScreenOn: return "For stepping away from the desk. Closing the lid still puts the Mac to sleep."
-        case .lidClosed: return "For the road. Keeps working with the lid shut or the screen locked."
+        case .off: return "Normal sleep on battery. On power, sleep is blocked automatically."
+        case .keepScreenOn: return "Screen stays on like Caffeine, until you close the lid."
+        case .lidClosed: return "Keeps the Mac awake by hand, turns the screen off with the lid, until you open it."
+        case .lidClosedScreenOn: return "Keeps the Mac awake and the screen on, even with the lid shut."
         }
     }
 }
@@ -1185,10 +1201,14 @@ private struct SettingRow<Controls: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 13))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let detail {
                     Text(detail)
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let note {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {

@@ -64,7 +64,7 @@ public enum WindowBlock: Hashable {
             }
         }
         // Shown in every position and every build, collapsed too.
-        blocks += [.closingDivider, .whatsNew, .howToUse, .quit]
+        blocks += [.closingDivider, .quit]
         return blocks
     }
 }

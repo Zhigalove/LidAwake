@@ -35,6 +35,8 @@ public final class HelperSetup: ObservableObject {
     private var attempt = 0
     private var pollTask: Task<Void, Never>?
     private var goal = Goal.lidClosed
+    /// The lid-closed mode the user picked; started once the helper is ready.
+    private var pendingLidClosedMode: Mode = .lidClosed
     /// Wake at was turned on before the helper was ready; the wake is agreed once it is.
     private var wakeIsPending = false
 
@@ -64,7 +66,7 @@ public final class HelperSetup: ObservableObject {
     /// The choice of a mode card.
     public func select(_ mode: Mode) async {
         dismissModeMessage()
-        guard mode == .lidClosed else {
+        guard mode == .lidClosed || mode == .lidClosedScreenOn else {
             // A wait for Wake at does not depend on the mode.
             if goal == .lidClosed {
                 cancel()
@@ -72,6 +74,7 @@ public final class HelperSetup: ObservableObject {
             try? await selectMode(mode)
             return
         }
+        pendingLidClosedMode = mode
         await requestHelper(for: .lidClosed)
     }
 
@@ -172,7 +175,7 @@ public final class HelperSetup: ObservableObject {
         isWaiting = false
         pollTask = nil
         if goal == .lidClosed {
-            try? await selectMode(.lidClosed)
+            try? await selectMode(pendingLidClosedMode)
         }
         if wakeIsPending {
             wakeIsPending = false

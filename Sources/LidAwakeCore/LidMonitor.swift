@@ -69,6 +69,14 @@ public final class IOKitLidMonitor: LidMonitoring {
         handler?(newValue)
     }
 
+    /// The lid state right now, for code that starts while the lid is already shut.
+    public static func currentClosed() -> Bool {
+        let rootDomain = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+        guard rootDomain != 0 else { return false }
+        defer { IOObjectRelease(rootDomain) }
+        return isClosed(rootDomain)
+    }
+
     private static func isClosed(_ rootDomain: io_service_t) -> Bool {
         let value = IORegistryEntryCreateCFProperty(rootDomain, "AppleClamshellState" as CFString, kCFAllocatorDefault, 0)
         return (value?.takeRetainedValue() as? Bool) ?? false

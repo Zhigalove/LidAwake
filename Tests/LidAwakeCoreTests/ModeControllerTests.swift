@@ -60,10 +60,11 @@ private final class FakeSessions: LidSessionService {
         if let startError { throw startError }
     }
 
-    func renewSession(leaseSeconds: Int, safety: SafetySettings) async throws {
+    func renewSession(leaseSeconds: Int, safety: SafetySettings) async throws -> Bool {
         calls.append("renew \(leaseSeconds)")
         self.safety.append(safety)
         if let renewError { throw renewError }
+        return false
     }
 
     /// Read when the session ends, to see what was true at that moment.

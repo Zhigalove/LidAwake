@@ -807,8 +807,9 @@ private final class Inert: PowerAssertion, HelperPreparing, HelperInstalling, Li
             try await Task.sleep(nanoseconds: startDelay)
         }
     }
-    nonisolated func renewSession(leaseSeconds: Int, safety: SafetySettings) async throws {
+    nonisolated func renewSession(leaseSeconds: Int, safety: SafetySettings) async throws -> Bool {
         guard renews else { throw CancellationError() }
+        return false
     }
     nonisolated func endSession() async throws {}
     nonisolated func clearLeftover() async throws {}

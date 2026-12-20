@@ -35,7 +35,11 @@ HELPER="$APP/Contents/MacOS/$HELPER_NAME"
 # The linker's -S drops the debug map, which records the absolute paths of the
 # source directories and object files.
 SDK_PATH="$(xcrun --sdk macosx --show-sdk-path)"
-swift build -c release --arch "$ARCH" --scratch-path "$SCRATCH" \
+if ! xcrun --find actool >/dev/null 2>&1 && [[ -d "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk" ]]; then
+    SDK_PATH="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
+fi
+SDKROOT="$SDK_PATH" swift build -c release --arch "$ARCH" --scratch-path "$SCRATCH" \
+    -Xswiftc -sdk -Xswiftc "$SDK_PATH" \
     -Xswiftc -Xclang-linker -Xswiftc -isysroot \
     -Xswiftc -Xclang-linker -Xswiftc "$SDK_PATH" \
     -Xlinker -S
@@ -52,20 +56,24 @@ cp "Resources/$HELPER_ID.plist" "$APP/Contents/Library/LaunchDaemons/$HELPER_ID.
 ICON_TMP="$(mktemp -d)"
 trap 'rm -rf "$ICON_TMP"' EXIT
 mkdir -p "$APP/Contents/Resources"
-xcrun actool Resources/AppIcon.icon \
-    --compile "$APP/Contents/Resources" \
-    --app-icon AppIcon \
-    --platform macosx \
-    --target-device mac \
-    --minimum-deployment-target 13.0 \
-    --output-partial-info-plist "$ICON_TMP/partial.plist" \
-    --output-format human-readable-text --errors --warnings --notices
-for ICON_FILE in Assets.car AppIcon.icns; do
-    if [[ ! -f "$APP/Contents/Resources/$ICON_FILE" ]]; then
-        echo "ERROR: actool did not produce $ICON_FILE from Resources/AppIcon.icon." >&2
-        exit 1
-    fi
-done
+if xcrun --find actool >/dev/null 2>&1; then
+    xcrun actool Resources/AppIcon.icon \
+        --compile "$APP/Contents/Resources" \
+        --app-icon AppIcon \
+        --platform macosx \
+        --target-device mac \
+        --minimum-deployment-target 13.0 \
+        --output-partial-info-plist "$ICON_TMP/partial.plist" \
+        --output-format human-readable-text --errors --warnings --notices
+    for ICON_FILE in Assets.car AppIcon.icns; do
+        if [[ ! -f "$APP/Contents/Resources/$ICON_FILE" ]]; then
+            echo "ERROR: actool did not produce $ICON_FILE from Resources/AppIcon.icon." >&2
+            exit 1
+        fi
+    done
+else
+    echo "NOTE: actool not found (Xcode.app not selected); skipping AppIcon.icns compilation." >&2
+fi
 
 for LPROJ in Resources/*.lproj; do
     plutil -lint -s "$LPROJ"/*.strings

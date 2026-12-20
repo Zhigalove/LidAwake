@@ -10,7 +10,10 @@ public enum HelperResultCode: Int, Equatable {
     case thermalLimitReached = 8
     case powerUnreadable = 9
     case wakeScheduleFailed = 10
+    case restorationFailed = 11
 }
+
+public let restoredSleepFlagMessage = "sleep-flag-restored"
 
 public enum SleepFlagState: Int, Equatable {
     case unknown = -1

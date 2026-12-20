@@ -8,6 +8,37 @@
 
 <p align="center">macOS 13+ · Apple silicon · MIT</p>
 
+## Custom fork (1.4.1)
+
+This repository is a personal fork of the frozen open-source LidAwake code with these changes:
+
+- **Four modes:** Off, Keep Screen On, Run with Lid Closed, and **Run with Lid Closed + Screen On** (the screen stays awake even with the lid shut).
+- **Left click** on the menu bar icon toggles Keep Screen On (Caffeine-style, independent of power). **Right click** opens the window.
+- **Don't sleep while charging:** while the charger is connected, sleep is blocked automatically regardless of the selected mode. Unplugging restores normal sleep.
+- **Reset mode when the lid opens:** when on, the lid-closed modes return to Off after the lid is opened; when off, they keep running.
+- **Lock screen when the lid closes** works in every mode that keeps the Mac awake (manual lid-closed modes and the automatic charging session).
+- **Local helper without a Developer ID:** the privileged helper runs from `/Library/LaunchDaemons/com.vladimirpodgornyi.LidAwake.helper.plist`; `scripts/install-local.sh` installs the app and the daemon with one `sudo` prompt.
+- **Sleep flag recovery:** the helper re-checks `SleepDisabled` every 30 seconds and on power/lid events, logs unexpected resets/restores, and notifies once if restoration fails.
+- Removed the Pro/update promo cards, What's new and How to use rows; added Russian translations for the new UI.
+
+### Install from a release
+
+1. Download `LidAwake-1.4.1-arm64.zip` from the releases of this fork and unzip it.
+2. Run **Install LidAwake.command** (right-click → Open the first time, since the build is ad-hoc signed) and enter your administrator password.
+3. The script copies the app to `/Applications`, installs the local helper daemon and opens LidAwake.
+
+Requirements: Apple Silicon Mac, macOS 13 or newer.
+
+### Build from source
+
+```bash
+./scripts/build-app.sh
+sudo ./scripts/install-local.sh
+open /Applications/LidAwake.app
+```
+
+Requires the Xcode Command Line Tools (`xcode-select --install`).
+
 <p align="center">
   <a href="https://www.producthunt.com/products/lidawake?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-lidawake" target="_blank" rel="noopener noreferrer"><img alt="LidAwake - Close your MacBook. Your Mac keeps working | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1318804&amp;theme=light&amp;t=1795339173448"></a>
 </p>

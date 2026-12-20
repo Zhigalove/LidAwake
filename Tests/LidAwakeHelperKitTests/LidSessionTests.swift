@@ -240,6 +240,9 @@ final class LidSessionTests: XCTestCase {
         XCTAssertEqual(session.renew(lease: 120, safety: noLimits), .ok)
         XCTAssertTrue(flag.value)
         XCTAssertEqual(flag.writes, [true, true])
+        XCTAssertTrue(session.detectedReset)
+        XCTAssertEqual(session.renew(lease: 120, safety: noLimits), .ok)
+        XCTAssertFalse(session.detectedReset)
     }
 
     func testRenewKeepsForeignSessionWhileFlagIsSet() {

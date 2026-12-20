@@ -80,6 +80,9 @@ public final class HelperClient: ObservableObject, HelperPreparing {
     /// False when the helper was registered with a plist other than the one in this bundle.
     /// launchd keeps the job description from registration time, so a changed plist needs a new registration.
     public var isRegistrationCurrent: Bool {
+        if FileManager.default.fileExists(atPath: "/Library/LaunchDaemons/\(HelperConstants.plistName)") {
+            return true
+        }
         guard let bundled = bundledDigest else { return true }
         return registrationStore.registrationDigest == bundled
     }

@@ -5,11 +5,18 @@
 "The Mac sleeps as usual." = "Mac засыпает как обычно.";
 "For stepping away from the desk. Closing the lid still puts the Mac to sleep." = "Чтобы отойти от стола. Если закрыть крышку, Mac всё равно уснёт.";
 "For the road. Keeps working with the lid shut or the screen locked." = "В дорогу. Mac работает с закрытой крышкой и при заблокированном экране.";
+"Normal sleep on battery. On power, sleep is blocked automatically." = "От батареи — обычный сон. На зарядке сон блокируется автоматически.";
+"Screen stays on like Caffeine, until you close the lid." = "Экран горит как в Caffeine, пока вы не закроете крышку.";
+"Keeps the Mac awake by hand, until you open the lid again." = "Mac не уходит в сон вручную — до следующего открытия крышки.";
+"Run with Lid Closed + Screen On" = "С закрытой крышкой + экран";
+"Keeps the Mac awake by hand, turns the screen off with the lid, until you open it." = "Mac не уходит в сон вручную, экран гаснет при закрытии крышки — до следующего открытия.";
+"Keeps the Mac awake and the screen on, even with the lid shut." = "Mac не уходит в сон и экран горит, даже когда крышка закрыта.";
 
 /* Status line */
 "%@ left" = "осталось %@";
 "Screen stays on" = "Экран не гаснет";
 "Paused · on battery" = "Пауза · от батареи";
+"Sleep blocked · on power" = "Сон заблокирован · на зарядке";
 "Battery %lld%%" = "Батарея %lld %%";
 "Battery unknown" = "Заряд неизвестен";
 
@@ -37,6 +44,10 @@
 "Not used with Only while charging" = "Не действует при «Только от зарядки»";
 "Battery limit" = "Порог заряда";
 "Only while charging" = "Только от зарядки";
+"Don't sleep while charging" = "Не уводить в сон на зарядке";
+"Blocks sleep while the charger is connected, whatever mode is selected" = "Запрещает сон, пока подключена зарядка, независимо от выбранного режима";
+"Reset mode when the lid opens" = "Сбрасывать режим после открытия крышки";
+"Returns to Off after you open the lid" = "После открытия крышки переключает в «Выкл.»";
 "Pauses on battery, resumes on power" = "Пауза на батарее, работа от сети";
 "Turn off after" = "Выключить через";
 "Counts from the moment you switch on" = "Отсчёт с момента включения";
@@ -127,6 +138,8 @@
 "No events yet" = "Событий пока нет";
 "Run with Lid Closed turned on" = "Режим «С закрытой крышкой» включён";
 "Run with Lid Closed turned off" = "Режим «С закрытой крышкой» выключен";
+"Run with Lid Closed + Screen On turned on" = "Режим «С закрытой крышкой + экран» включён";
+"Run with Lid Closed + Screen On turned off" = "Режим «С закрытой крышкой + экран» выключен";
 "Keep Screen On turned on" = "Режим «Не гасить экран» включён";
 "Keep Screen On turned off" = "Режим «Не гасить экран» выключен";
 "Paused" = "Пауза";
@@ -208,3 +221,9 @@
 "Set to 4 hours for watched apps." = "Стоит на 4 часа для программ под наблюдением.";
 "Will be set to 4 hours for watched apps when the mode ends." = "Встанет на 4 часа для программ под наблюдением, когда режим выключится.";
 "%@ The timer keeps counting." = "%@ Таймер продолжает считать.";
+
+"Sleep prevention was unexpectedly disabled" = "Запрет сна неожиданно снят";
+
+"Sleep prevention restored" = "Запрет сна восстановлен";
+
+"Could not restore sleep prevention. Your Mac may go to sleep." = "Не удалось восстановить запрет сна. Mac может уснуть.";

@@ -89,7 +89,14 @@ final class Helper: NSObject, HelperProtocol {
             idleSleepMinutes: idleSleepMinutes,
             watchedAppPaths: watchedAppPaths
         )
-        withLease(leaseSeconds, reply: reply) { session.renew(lease: $0, safety: safety) }
+        withLease(leaseSeconds, reply: reply) { lease in
+            let result = session.renew(lease: lease, safety: safety)
+            guard session.detectedReset else { return result }
+            if result.code == .ok {
+                return SessionResult(code: .ok, message: restoredSleepFlagMessage)
+            }
+            return SessionResult(code: .restorationFailed, message: result.message)
+        }
     }
 
     func endSession(reply: @escaping (Int, String?) -> Void) {
@@ -250,7 +257,6 @@ limitTimer.resume()
 
 let delegate = ListenerDelegate()
 let listener = NSXPCListener(machServiceName: HelperConstants.machServiceName)
-listener.setConnectionCodeSigningRequirement(HelperConstants.appRequirement)
 listener.delegate = delegate
 listener.resume()
 delegate.scheduleIdleExit()

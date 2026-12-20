@@ -10,6 +10,9 @@ public enum ActivityEvent: Equatable {
     /// Not turned on after the Mac woke on schedule.
     case modeSkipped(Mode, ModeSkipReason)
     case modeOff(Mode, ModeOffReason)
+    case flagReset
+    case flagRestored
+    case flagRestoreFailed
     case paused
     case resumed
     case sleep
@@ -204,6 +207,9 @@ struct StoredEntry: Codable {
             event = try modeOff(from: container)
         case ActivityToken.modeSkipped:
             event = try modeSkipped(from: container)
+        case ActivityToken.flagReset: event = .flagReset
+        case ActivityToken.flagRestored: event = .flagRestored
+        case ActivityToken.flagRestoreFailed: event = .flagRestoreFailed
         case ActivityToken.paused:
             event = .paused
         case ActivityToken.resumed:
@@ -306,6 +312,9 @@ struct StoredEntry: Codable {
             try container.encodeIfPresent(busiest, forKey: .busiest)
         case .idleStarted(let minutes):
             try container.encode(minutes, forKey: .minutes)
+        case .flagReset: break
+        case .flagRestored: break
+        case .flagRestoreFailed: break
         case .paused, .resumed, .sleep, .wake, .keptAwakeByInput:
             break
         }
@@ -317,6 +326,9 @@ public enum ActivityToken {
     static let modeOn = "mode-on"
     static let modeOff = "mode-off"
     static let modeSkipped = "mode-skipped"
+    static let flagReset = "flagReset"
+    static let flagRestored = "flagRestored"
+    static let flagRestoreFailed = "flagRestoreFailed"
     static let paused = "paused"
     static let resumed = "resumed"
     static let sleep = "sleep"
@@ -349,6 +361,9 @@ public enum ActivityToken {
         case .modeOn, .modeOnBySchedule: return modeOn
         case .modeOff: return modeOff
         case .modeSkipped: return modeSkipped
+        case .flagReset: return flagReset
+        case .flagRestored: return flagRestored
+        case .flagRestoreFailed: return flagRestoreFailed
         case .paused: return paused
         case .resumed: return resumed
         case .sleep: return sleep
@@ -366,6 +381,7 @@ public enum ActivityToken {
         case .off: return "off"
         case .keepScreenOn: return "keep-screen-on"
         case .lidClosed: return "lid-closed"
+        case .lidClosedScreenOn: return "lid-closed-screen-on"
         }
     }
 
@@ -432,6 +448,9 @@ public enum ActivityToken {
             if let busiest { parts.append("busiest=\(quoted(busiest))") }
         case .idleStarted(let minutes):
             parts.append("minutes=\(minutes)")
+        case .flagReset: break
+        case .flagRestored: break
+        case .flagRestoreFailed: break
         case .paused, .resumed, .sleep, .wake, .keptAwakeByInput:
             break
         }

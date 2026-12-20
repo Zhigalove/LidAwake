@@ -95,6 +95,12 @@ public struct ActivityRow: Equatable {
                 detail: String(localized: "No work detected, counting \(minutes) minutes"),
                 symbol: .idle
             )
+        case .flagReset:
+            self.init(title: String(localized: "Sleep prevention was unexpectedly disabled"), detail: nil, symbol: .paused)
+        case .flagRestored:
+            self.init(title: String(localized: "Sleep prevention restored"), detail: nil, symbol: .resumed)
+        case .flagRestoreFailed:
+            self.init(title: String(localized: "Could not restore sleep prevention. Your Mac may go to sleep."), detail: nil, symbol: .paused)
         case .sleep:
             self.init(title: String(localized: "Mac went to sleep"), detail: nil, symbol: .sleep)
         case .wake:
@@ -108,6 +114,7 @@ public struct ActivityRow: Equatable {
     private static func modeOnTitle(_ mode: Mode) -> String {
         switch mode {
         case .keepScreenOn: return String(localized: "Keep Screen On turned on")
+        case .lidClosedScreenOn: return String(localized: "Run with Lid Closed + Screen On turned on")
         case .lidClosed, .off: return String(localized: "Run with Lid Closed turned on")
         }
     }
@@ -115,6 +122,7 @@ public struct ActivityRow: Equatable {
     private static func modeOffTitle(_ mode: Mode) -> String {
         switch mode {
         case .keepScreenOn: return String(localized: "Keep Screen On turned off")
+        case .lidClosedScreenOn: return String(localized: "Run with Lid Closed + Screen On turned off")
         case .lidClosed, .off: return String(localized: "Run with Lid Closed turned off")
         }
     }

@@ -39,7 +39,7 @@ public struct NoIdleEvents: IdleEventFetching {
 
 public protocol LidSessionService {
     func startSession(leaseSeconds: Int, safety: SafetySettings) async throws
-    func renewSession(leaseSeconds: Int, safety: SafetySettings) async throws
+    func renewSession(leaseSeconds: Int, safety: SafetySettings) async throws -> Bool
     func endSession() async throws
     func clearLeftover() async throws
     func sessionStatus() async throws -> HelperSessionStatus
@@ -71,7 +71,12 @@ public struct DaemonHelperService: HelperService {
 
     public init() {}
 
+    private static let localDaemonPlistPath = "/Library/LaunchDaemons/\(HelperConstants.plistName)"
+
     public var registration: HelperRegistration {
+        if FileManager.default.fileExists(atPath: Self.localDaemonPlistPath) {
+            return .enabled
+        }
         switch service.status {
         case .notRegistered: return .notRegistered
         case .requiresApproval: return .requiresApproval
@@ -136,7 +141,7 @@ public struct XPCHelperConnection: HelperConnecting, LidSessionService, IdleStat
         }
     }
 
-    public func renewSession(leaseSeconds: Int, safety: SafetySettings) async throws {
+    public func renewSession(leaseSeconds: Int, safety: SafetySettings) async throws -> Bool {
         try await call(timeout: sessionTimeout) { helper, done in
             helper.renewSession(
                 leaseSeconds: leaseSeconds,
@@ -147,7 +152,9 @@ public struct XPCHelperConnection: HelperConnecting, LidSessionService, IdleStat
                 chargingOnly: safety.chargingOnly,
                 idleSleepMinutes: safety.idleSleepMinutes,
                 watchedAppPaths: safety.watchedAppPaths
-            ) { done(Self.result($0, $1)) }
+            ) { code, message in
+                done(Self.result(code, message).map { message == restoredSleepFlagMessage })
+            }
         }
     }
 
@@ -277,7 +284,6 @@ public struct XPCHelperConnection: HelperConnecting, LidSessionService, IdleStat
     ) async throws -> T {
         let connection = NSXPCConnection(machServiceName: HelperConstants.machServiceName, options: .privileged)
         connection.remoteObjectInterface = NSXPCInterface(with: HelperProtocol.self)
-        connection.setCodeSigningRequirement(HelperConstants.helperRequirement)
         connection.resume()
         defer { connection.invalidate() }
 

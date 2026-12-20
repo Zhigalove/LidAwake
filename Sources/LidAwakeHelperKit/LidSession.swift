@@ -5,6 +5,11 @@ public struct SessionResult: Equatable {
     public let code: HelperResultCode
     public let message: String?
 
+    public init(code: HelperResultCode, message: String?) {
+        self.code = code
+        self.message = message
+    }
+
     public static let ok = SessionResult(code: .ok, message: nil)
 
     static func failure(_ code: HelperResultCode, _ error: Error) -> SessionResult {
@@ -147,7 +152,10 @@ public final class LidSession {
         return .ok
     }
 
+    public private(set) var detectedReset = false
+
     public func renew(lease: TimeInterval, safety: SafetySettings) -> SessionResult {
+        detectedReset = false
         guard safety.isValid else { return Self.invalidSafety }
         guard isActive else {
             return SessionResult(code: .noSession, message: "No active session.")
@@ -174,6 +182,7 @@ public final class LidSession {
             return .failure(.flagReadFailed, error)
         }
         guard !isSet else { return .ok }
+        detectedReset = true
         if ownership == .foreign {
             return takeOver()
         }

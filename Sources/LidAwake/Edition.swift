@@ -25,8 +25,8 @@ enum Edition {
     /// The tiles of the "Only in LidAwake Pro" block, row by row.
     static let proFeatures: [WhatsNewFeature] = [.movieOnTV, .downloads, .exports, .inABag]
 
-    /// The Pro block and the discount in What's new; Pro is released for Apple silicon only.
-    static var showsProOffer: Bool { ProOffer.isShown }
+    /// The Pro block and the discount in What's new; disabled in this local build.
+    static var showsProOffer: Bool { false }
 
     /// The links at the bottom of How to use LidAwake.
     static let helpLinks: [ProjectLink] = [.website, .sourceCode]
