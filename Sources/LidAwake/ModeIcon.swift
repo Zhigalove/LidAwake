@@ -58,17 +58,17 @@ enum ModeIcon {
 
     private static let stand = lines([(CGPoint(x: 2.5, y: 18.5), CGPoint(x: 21.5, y: 18.5))])
 
-    private static let rays = lines([
-        (CGPoint(x: 12, y: 5.5), CGPoint(x: 12, y: 8.5)),
-        (CGPoint(x: 6.8, y: 7.2), CGPoint(x: 8.4, y: 9.6)),
-        (CGPoint(x: 17.2, y: 7.2), CGPoint(x: 15.6, y: 9.6)),
+    // Three rays inside the display, inset from the frame. The same shapes are transparent holes
+    // in the screen-on icon and filled rays in the lid-closed icon, so the two glyphs overlaid
+    // make up the Keep Screen On screen exactly.
+    private static let screenRays = lines([
+        (CGPoint(x: 12, y: 8.7), CGPoint(x: 12, y: 11.0)),
+        (CGPoint(x: 8.05, y: 10.0), CGPoint(x: 9.26, y: 11.8)),
+        (CGPoint(x: 15.95, y: 10.0), CGPoint(x: 14.74, y: 11.8)),
     ])
 
-    // Center the same three rays inside the display: transparent holes when the screen is on,
-    // and filled rays when it is off.
-    private static let rayCutouts = rays.copy(
-        strokingWithWidth: strokeStyle.lineWidth, lineCap: .round, lineJoin: .round,
-        miterLimit: 10, transform: CGAffineTransform(translationX: 0, y: 2.7)
+    private static let rayCutouts = screenRays.copy(
+        strokingWithWidth: strokeStyle.lineWidth, lineCap: .round, lineJoin: .round, miterLimit: 10
     )
 
     private static func lines(_ segments: [(CGPoint, CGPoint)]) -> CGPath {
