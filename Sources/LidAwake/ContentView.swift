@@ -245,6 +245,7 @@ struct ContentView: View {
                 ) {
                     Task { await helperSetup.select(mode) }
                 }
+                .disabled(!controller.isModeAvailable(mode))
                 .focused($focusedCard, equals: mode)
                 .background {
                     if let reportCardHeight {

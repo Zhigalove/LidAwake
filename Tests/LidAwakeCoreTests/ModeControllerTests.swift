@@ -1122,32 +1122,103 @@ final class ModeControllerTests: XCTestCase {
         XCTAssertFalse(controller.isPaused)
     }
 
-    func testKeepScreenOnOnPowerWithChargingOnlyShowsLidClosedScreenOnIcon() async throws {
+    func testChargingOnlyLocksModesToLidClosedOnPower() async throws {
         preferences.chargingOnlyEnabled = true
         let controller = makeController()
+        await controller.reconcileChargingRule()
+        XCTAssertTrue(controller.isChargingModeLocked)
+        XCTAssertEqual(controller.mode, .lidClosed)
+        XCTAssertEqual(controller.shownMode, .lidClosed)
+        XCTAssertEqual(controller.effectiveMode, .lidClosed)
+        XCTAssertFalse(controller.isModeAvailable(.off))
+        XCTAssertFalse(controller.isModeAvailable(.keepScreenOn))
+        XCTAssertTrue(controller.isModeAvailable(.lidClosed))
+        XCTAssertTrue(controller.isModeAvailable(.lidClosedScreenOn))
+        XCTAssertEqual(sessions.safety.last?.chargingOnly, false)
+    }
+
+    func testChargingOnlyMapsKeepScreenOnToLidClosedScreenOnAndBack() async throws {
+        power.source = .battery
+        let controller = makeController()
         try await controller.select(.keepScreenOn)
-        XCTAssertEqual(controller.shownMode, .keepScreenOn)
-        XCTAssertTrue(controller.isAutoSleepBlocked)
+        preferences.chargingOnlyEnabled = true
+        await controller.reconcileChargingRule()
+        XCTAssertEqual(controller.mode, .keepScreenOn)
+
+        power.source = .ac
+        powerMonitor.change()
+        await settle { controller.mode == .lidClosedScreenOn }
+        XCTAssertTrue(controller.isChargingModeLocked)
+        XCTAssertEqual(controller.shownMode, .lidClosedScreenOn)
         XCTAssertEqual(controller.effectiveMode, .lidClosedScreenOn)
 
         power.source = .battery
         powerMonitor.change()
-        await settle { !controller.isAutoSleepBlocked }
+        await settle { controller.mode == .keepScreenOn }
+        XCTAssertFalse(controller.isChargingModeLocked)
         XCTAssertEqual(controller.effectiveMode, .keepScreenOn)
-
-        power.source = .ac
-        powerMonitor.change()
-        await settle { controller.isAutoSleepBlocked }
-        XCTAssertEqual(controller.effectiveMode, .lidClosedScreenOn)
     }
 
-    func testOffOnPowerWithChargingOnlyShowsLidClosedIcon() async throws {
+    func testChargingOnlyMenuBarClickSwitchesBetweenLidClosedModes() async throws {
         preferences.chargingOnlyEnabled = true
         let controller = makeController()
-        await controller.syncHelperSession()
-        XCTAssertEqual(controller.mode, .off)
-        XCTAssertTrue(controller.isAutoSleepBlocked)
+        await controller.reconcileChargingRule()
+        XCTAssertEqual(controller.mode, .lidClosed)
+
+        await controller.toggleFromMenuBar()
+        XCTAssertEqual(controller.mode, .lidClosedScreenOn)
+        XCTAssertEqual(controller.effectiveMode, .lidClosedScreenOn)
+
+        await controller.toggleFromMenuBar()
+        XCTAssertEqual(controller.mode, .lidClosed)
         XCTAssertEqual(controller.effectiveMode, .lidClosed)
+
+        try await controller.select(.off)
+        try await controller.select(.keepScreenOn)
+        XCTAssertEqual(controller.mode, .lidClosed)
+    }
+
+    func testChargingOnlyUnplugReturnsForcedModeToOff() async throws {
+        preferences.chargingOnlyEnabled = true
+        let controller = makeController()
+        await controller.reconcileChargingRule()
+        XCTAssertEqual(controller.mode, .lidClosed)
+
+        power.source = .battery
+        powerMonitor.change()
+        await settle { controller.mode == .off }
+        XCTAssertFalse(controller.isChargingModeLocked)
+        XCTAssertEqual(controller.effectiveMode, .off)
+    }
+
+    func testManualLidClosedStaysAfterChargingOnlyUnplug() async throws {
+        power.source = .battery
+        let controller = makeController()
+        try await controller.select(.lidClosed)
+        preferences.chargingOnlyEnabled = true
+        power.source = .ac
+        powerMonitor.change()
+        await settle { controller.isChargingModeLocked }
+        XCTAssertEqual(controller.mode, .lidClosed)
+
+        power.source = .battery
+        powerMonitor.change()
+        await settle { !controller.isChargingModeLocked }
+        XCTAssertEqual(controller.mode, .lidClosed)
+    }
+
+    func testOpeningLidWhileChargingLockedKeepsLidClosedMode() async throws {
+        preferences.chargingOnlyEnabled = true
+        let controller = makeController()
+        await controller.reconcileChargingRule()
+        await controller.toggleFromMenuBar()
+        XCTAssertEqual(controller.mode, .lidClosedScreenOn)
+
+        lidMonitor.change(closed: true)
+        lidMonitor.change(closed: false)
+        await settle { controller.mode == .lidClosed }
+        XCTAssertEqual(controller.mode, .lidClosed)
+        XCTAssertTrue(controller.isChargingModeLocked)
     }
 
     func testChargingOnlySettingChangeSendsRenewal() async throws {
@@ -1158,13 +1229,14 @@ final class ModeControllerTests: XCTestCase {
 
         preferences.chargingOnlyEnabled = true
         await settle { sessions.calls.count >= 2 }
+        XCTAssertTrue(controller.isChargingModeLocked)
+        XCTAssertEqual(controller.mode, .lidClosed)
         XCTAssertEqual(sessions.calls, ["start 120", "renew 120"])
         XCTAssertEqual(
             sessions.safety.last,
-            SafetySettings(timerSeconds: 0, batteryLimitPercent: 0, thermalProtection: true, chargingOnly: true)
+            SafetySettings(timerSeconds: 0, batteryLimitPercent: 20, thermalProtection: true, chargingOnly: false)
         )
-        await settle { sessions.statusRequests.count >= 2 }
-        XCTAssertEqual(sessions.statusRequests, [1, 2])
+        XCTAssertEqual(sessions.statusRequests, [])
     }
 
     func testPowerSourceRefusalShowsError() async {

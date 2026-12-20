@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await helperClient.updateIfOutdated()
             await modeController.clearLeftover()
             await wakeScheduler.appDidLaunch()
-            await modeController.syncHelperSession()
+            await modeController.reconcileChargingRule()
         }
     }
 
@@ -177,14 +177,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        // Left-click: plain caffeine toggle for the screen; sleep on AC is handled automatically.
+        // Left-click toggles Keep Screen On, or the two lid-closed modes while charging-only is locked.
         Task { @MainActor [weak self] in
             guard let self else { return }
-            if self.modeController.mode == .keepScreenOn {
-                try? await self.modeController.select(.off)
-            } else {
-                try? await self.modeController.select(.keepScreenOn)
-            }
+            await self.modeController.toggleFromMenuBar()
         }
     }
 

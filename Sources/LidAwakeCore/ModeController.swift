@@ -20,6 +20,8 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
     @Published public private(set) var isPaused = false
     /// True while the helper holds the Mac awake because it is running on AC power (no manual mode).
     @Published public private(set) var isAutoSleepBlocked = false
+    /// True on power while the charging-only setting limits the modes to the two lid-closed ones.
+    @Published public private(set) var isChargingModeLocked = false
 
     public let preferences: SafetyPreferences
 
@@ -51,6 +53,9 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
     private var renewing = false
     private var pendingPowerSync = false
     private var isLidClosed = IOKitLidMonitor.currentClosed()
+    /// True when the current lid-closed mode was entered by the charging-only rule; on battery
+    /// the mode turns back into the simple mode it was made from.
+    private var isChargingModeForced = false
 
     public init(
         displayAssertion: PowerAssertion = DisplaySleepAssertion(),
@@ -101,14 +106,33 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
         }
     }
 
-    /// The icon the menu bar shows: the manual mode first, with the automatic charging sleep block
-    /// reflected in it. Off shows as lid-closed; Keep Screen On shows as lid-closed with the screen
-    /// on, because on power both the Mac and the screen stay awake.
+    /// The icon the menu bar shows: the active mode itself. While the charging-only rule is locked
+    /// the mode is already one of the lid-closed ones; the auto-block fallback covers a charging
+    /// block that is running without a lid-closed mode.
     public var effectiveMode: Mode {
         if shownMode == .keepScreenOn, isAutoSleepBlocked { return .lidClosedScreenOn }
         if shownMode != .off { return shownMode }
         if isAutoSleepBlocked { return .lidClosed }
         return .off
+    }
+
+    /// Whether the mode can be selected now. On power with the charging-only setting on, Off and
+    /// Keep Screen On are blocked: only the two lid-closed modes are offered.
+    public func isModeAvailable(_ candidate: Mode) -> Bool {
+        !isChargingModeLocked || isManualLidClosed(candidate)
+    }
+
+    /// The menu bar icon's left click: on power with the charging-only rule it switches between
+    /// the two lid-closed modes; otherwise it toggles Keep Screen On.
+    public func toggleFromMenuBar() async {
+        if isChargingModeLocked {
+            let target: Mode = mode == .lidClosed ? .lidClosedScreenOn : .lidClosed
+            try? await select(target)
+        } else if mode == .keepScreenOn {
+            try? await select(.off)
+        } else {
+            try? await select(.keepScreenOn)
+        }
     }
 
     /// Shown under the lock setting when it is on but this macOS cannot lock the screen.
@@ -147,9 +171,12 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
     }
 
     private func select(_ newMode: Mode, bySchedule: Bool) async throws {
-        guard newMode != mode, !isBusy else { return }
+        guard newMode != mode, !isBusy, isModeAvailable(newMode) else { return }
         isBusy = true
-        defer { isBusy = false }
+        defer {
+            isBusy = false
+            flushPowerChange()
+        }
         message = nil
         if newMode != .off {
             requestNotificationAuthorization()
@@ -287,6 +314,55 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
         }
     }
 
+    /// Brings the mode in line with the charging-only rule. On power with the setting on only the
+    /// two lid-closed modes are available: Off becomes Run with Lid Closed and Keep Screen On
+    /// becomes Run with Lid Closed + Screen On. On battery the rule releases and a mode it created
+    /// turns back into Off or Keep Screen On.
+    public func reconcileChargingRule() async {
+        guard !isBusy else {
+            pendingPowerSync = true
+            return
+        }
+        let wantsLock = preferences.chargingOnlyEnabled && isOnPower
+        isChargingModeLocked = wantsLock
+        if wantsLock {
+            switch mode {
+            case .off:
+                await enterChargingMode(.lidClosed)
+            case .keepScreenOn:
+                await enterChargingMode(.lidClosedScreenOn)
+            case .lidClosed, .lidClosedScreenOn:
+                await syncHelperSession()
+            }
+            return
+        }
+        if isChargingModeForced {
+            isChargingModeForced = false
+            let target: Mode = (mode == .lidClosedScreenOn && !isLidClosed) ? .keepScreenOn : .off
+            do {
+                if target != mode {
+                    try await select(target)
+                } else {
+                    await syncHelperSession()
+                }
+            } catch {
+                await syncHelperSession()
+            }
+        } else {
+            await syncHelperSession()
+        }
+    }
+
+    private func enterChargingMode(_ target: Mode) async {
+        isChargingModeForced = true
+        do {
+            try await select(target)
+        } catch {
+            isChargingModeForced = false
+            await syncHelperSession()
+        }
+    }
+
     /// Ends everything this app holds; used when quitting.
     public func shutdown() async {
         if mode != .off {
@@ -327,7 +403,11 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
         if mode != .off {
             await checkTimer()
         }
-        await syncHelperSession()
+        if isBusy {
+            pendingPowerSync = true
+            return
+        }
+        await reconcileChargingRule()
     }
 
     // Closing the lid ends Keep Screen On. Run with Lid Closed turns the screen off with the lid,
@@ -361,15 +441,27 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
         }
         if isManualLidClosedMode {
             if preferences.resetLidClosedOnLidOpen {
-                let previous = mode
-                displayAssertion.release()
-                timerTask?.cancel()
-                timerTask = nil
-                modeStartedAt = nil
-                mode = .off
-                activityLog.record(.modeOff(previous, .user))
-                modeEnded(previous)
-                Task { @MainActor [weak self] in await self?.syncHelperSession() }
+                if isChargingModeLocked {
+                    // Off is blocked while the charging-only rule is locked, so the screen-on
+                    // lid-closed mode falls back to the screen-off one and stays lid-closed.
+                    if mode == .lidClosedScreenOn {
+                        Task { @MainActor [weak self] in
+                            try? await self?.select(.lidClosed)
+                        }
+                    } else {
+                        try? displayAssertion.acquire()
+                    }
+                } else {
+                    let previous = mode
+                    displayAssertion.release()
+                    timerTask?.cancel()
+                    timerTask = nil
+                    modeStartedAt = nil
+                    mode = .off
+                    activityLog.record(.modeOff(previous, .user))
+                    modeEnded(previous)
+                    Task { @MainActor [weak self] in await self?.syncHelperSession() }
+                }
             } else if mode == .lidClosed {
                 // The mode carries on after opening; screen is held again while the lid is open.
                 try? displayAssertion.acquire()
@@ -381,17 +473,17 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
         let source = powerSource.read().source
         guard source != lastSource else { return }
         lastSource = source
-        if isSyncingHelper || renewing {
+        if isBusy || isSyncingHelper || renewing {
             pendingPowerSync = true
             return
         }
-        await syncHelperSession()
+        await reconcileChargingRule()
     }
 
     private func flushPowerChange() {
-        guard pendingPowerSync, !isSyncingHelper, !renewing else { return }
+        guard pendingPowerSync, !isBusy, !isSyncingHelper, !renewing else { return }
         pendingPowerSync = false
-        Task { @MainActor [weak self] in await self?.syncHelperSession() }
+        Task { @MainActor [weak self] in await self?.reconcileChargingRule() }
     }
 
     private var isOnPower: Bool {
@@ -468,6 +560,10 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
             timerTask = nil
             modeStartedAt = nil
             mode = .off
+            if isChargingModeLocked || isChargingModeForced {
+                isChargingModeLocked = false
+                isChargingModeForced = false
+            }
             if let record = stopRecord {
                 report(record, mode: failedMode)
                 try? await sessions.clearStopReason()
@@ -509,7 +605,7 @@ public final class ModeController: ObservableObject, ScheduledModeStarting {
         retryTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 60_000_000_000)
             guard !Task.isCancelled, let self else { return }
-            await self.syncHelperSession()
+            await self.reconcileChargingRule()
         }
     }
 
