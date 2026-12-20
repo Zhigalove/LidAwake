@@ -16,7 +16,7 @@ enum ModeIcon {
         switch mode {
         case .off: return Glyph(filled: CGMutablePath(), stroked: combined(screen, stand))
         case .keepScreenOn: return Glyph(filled: screen, stroked: combined(screen, stand))
-        case .lidClosed: return Glyph(filled: closedLid, stroked: combined(closedLid, rays))
+        case .lidClosed: return Glyph(filled: rayCutouts, stroked: combined(screen, stand))
         case .lidClosedScreenOn: return Glyph(filled: combined(screen, rayCutouts), stroked: combined(screen, stand))
         }
     }
@@ -58,20 +58,14 @@ enum ModeIcon {
 
     private static let stand = lines([(CGPoint(x: 2.5, y: 18.5), CGPoint(x: 21.5, y: 18.5))])
 
-    private static let closedLid = CGPath(
-        roundedRect: CGRect(x: 2.5, y: 13.5, width: 19, height: 5),
-        cornerWidth: 2.5,
-        cornerHeight: 2.5,
-        transform: nil
-    )
-
     private static let rays = lines([
         (CGPoint(x: 12, y: 5.5), CGPoint(x: 12, y: 8.5)),
         (CGPoint(x: 6.8, y: 7.2), CGPoint(x: 8.4, y: 9.6)),
         (CGPoint(x: 17.2, y: 7.2), CGPoint(x: 15.6, y: 9.6)),
     ])
 
-    // Center the same three rays inside the display as transparent holes.
+    // Center the same three rays inside the display: transparent holes when the screen is on,
+    // and filled rays when it is off.
     private static let rayCutouts = rays.copy(
         strokingWithWidth: strokeStyle.lineWidth, lineCap: .round, lineJoin: .round,
         miterLimit: 10, transform: CGAffineTransform(translationX: 0, y: 2.7)
